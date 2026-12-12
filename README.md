@@ -36,6 +36,77 @@ Active Employees = [Total Employees] - [Attrition Count]
 Avg Age = AVERAGE(HR_Data[Age])
 ```
 
+Power BI Operations:
+These are standard DAX and Power Query steps for an HR attrition dashboard. They aren't copied from the video, because I can't see the formulas on screen. The table is called `HR_Data`, and the column names (`Attrition`, `Age`, `EmployeeCount`) are the usual ones for this dataset. Change them to match your file.
+
+## Power Query (data cleaning)
+
+Add an age group column through **Add Column → Custom Column**:
+
+```
+if [Age] < 25 then "18-24"
+else if [Age] < 35 then "25-34"
+else if [Age] < 45 then "35-44"
+else if [Age] < 55 then "45-54"
+else "55+"
+```
+
+Other cleaning steps:
+- Set the correct data types.
+- Remove duplicates and nulls.
+- Remove columns you don't need.
+- Add a flag column: `if [Attrition] = "Yes" then 1 else 0`.
+
+## DAX measures (KPIs)
+
+```DAX
+Total Employees = SUM(HR_Data[EmployeeCount])
+
+Attrition Count =
+CALCULATE(
+    SUM(HR_Data[EmployeeCount]),
+    HR_Data[Attrition] = "Yes"
+)
+
+Attrition Rate = DIVIDE([Attrition Count], [Total Employees], 0)
+
+Active Employees = [Total Employees] - [Attrition Count]
+
+Avg Age = AVERAGE(HR_Data[Age])
+
+Avg Monthly Income = AVERAGE(HR_Data[MonthlyIncome])
+
+Avg Years at Company = AVERAGE(HR_Data[YearsAtCompany])
+```
+
+## Gender-wise measures (for cards or charts)
+
+```DAX
+Male Employees =
+CALCULATE([Total Employees], HR_Data[Gender] = "Male")
+
+Female Employees =
+CALCULATE([Total Employees], HR_Data[Gender] = "Female")
+
+Attrition % by Dept =
+DIVIDE([Attrition Count], [Total Employees])
+```
+
+You don't need to write the last measure per department. Put `Department` on the chart axis and use `Attrition Count` or `Attrition Rate` as the value.
+
+## Charts
+
+| Chart | Axis | Value |
+|---|---|---|
+| Attrition by department | Department | Attrition Count |
+| Attrition by age group | Age Group | Attrition Count |
+| Attrition by gender | Gender | Attrition Count |
+| Attrition by job role | JobRole | Attrition Rate |
+| Education field | EducationField | Attrition Count |
+
+Add slicers for Department, Gender and Education.
+
+
 ## Dashboard Features
 - KPI cards: Total Employees, Attrition, Attrition Rate, Active Employees, Average Age
 - Attrition by department, job role, gender, age group and education field
